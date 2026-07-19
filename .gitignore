@@ -1,11 +1,28 @@
+# Dependencies
 node_modules/
+venv/
+backend/venv/
+
+# Build output
 dist/
+
+# Environment variables
 .env
 .env.local
 frontend/.env
 frontend/.env.local
 backend/.env
+
+# Python
 __pycache__/
-venv/
-backend/venv/
+*.pyc
+
+# Setup scripts
+setup_backend.py
+setup_frontend.py
+setup_react_app_1.py
+setup_react_app_2.py
+
+# OS
 .DS_Store
+Thumbs.db
