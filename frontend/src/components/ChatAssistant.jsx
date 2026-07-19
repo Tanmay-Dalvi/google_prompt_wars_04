@@ -4,9 +4,11 @@ import { FiSend } from 'react-icons/fi';
 import { useApp } from '../context/AppContext';
 import { apiUrl } from '../utils/api';
 
+const createMessageId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
 export default function ChatAssistant() {
   const { language, userRole, selectedStadium, t } = useApp();
-  const [messages, setMessages] = useState([{ role: 'assistant', content: t('welcome') }]);
+  const [messages, setMessages] = useState([{ id: createMessageId(), role: 'assistant', content: t('welcome') }]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -25,9 +27,13 @@ export default function ChatAssistant() {
     setSuggestions(defaultSugs[userRole] || []);
   }, [userRole]);
 
+  useEffect(() => {
+    setMessages([{ id: createMessageId(), role: 'assistant', content: t('welcome') }]);
+  }, [language, userRole, t]);
+
   const sendMessage = async (text) => {
     if (!text.trim()) return;
-    const newMsg = { role: 'user', content: text };
+    const newMsg = { id: createMessageId(), role: 'user', content: text };
     const newHistory = [...messages, newMsg].slice(-50);
     setMessages(newHistory);
     setInput('');
@@ -47,11 +53,11 @@ export default function ChatAssistant() {
       });
       if (!res.ok) throw new Error('API Error');
       const data = await res.json();
-      setMessages([...newHistory, { role: 'assistant', content: data.reply }]);
+      setMessages([...newHistory, { id: createMessageId(), role: 'assistant', content: data.reply }]);
       if (data.suggestions?.length) setSuggestions(data.suggestions);
     } catch (err) {
       console.error(err);
-      setMessages([...newHistory, { role: 'assistant', content: 'Connection error. ' + t('error_retry') }]);
+      setMessages([...newHistory, { id: createMessageId(), role: 'assistant', content: `Connection error. ${t('error_retry')}` }]);
     } finally {
       setIsTyping(false);
     }
@@ -68,9 +74,9 @@ export default function ChatAssistant() {
       
       <div className="flex-1 overflow-y-auto p-4 space-y-4" aria-live="polite">
         <AnimatePresence initial={false}>
-          {messages.map((msg, i) => (
+          {messages.map((msg) => (
             <motion.div 
-              key={i}
+              key={msg.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}

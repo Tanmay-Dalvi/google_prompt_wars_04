@@ -11,11 +11,11 @@ class ChatRequest(BaseModel):
     language: str = Field(default="en", pattern="^(en|es|fr|ar|pt)$")
     stadium_id: Optional[str] = Field(default=None)
     user_role: str = Field(default="fan", pattern="^(fan|volunteer|staff)$")
-    conversation_history: list[dict] = Field(default=[])
+    conversation_history: list[dict] = Field(default_factory=list)
 
 class ChatResponse(BaseModel):
     reply: str
-    suggestions: list[str] = Field(default=[])
+    suggestions: list[str] = Field(default_factory=list)
     language: str = Field(default="en")
 
 class TransportRequest(BaseModel):

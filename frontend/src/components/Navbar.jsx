@@ -35,7 +35,6 @@ export default function Navbar() {
                 key={link.path} 
                 to={link.path}
                 className={({ isActive }) => `font-medium hover:text-gold transition-colors ${isActive ? 'text-gold' : 'text-gray-300'}`}
-                aria-current={({ isActive }) => isActive ? 'page' : undefined}
               >
                 {t(link.label)}
               </NavLink>

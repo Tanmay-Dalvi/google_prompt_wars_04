@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import VolunteerBriefing from '../components/VolunteerBriefing';
 import IncidentReporter from '../components/IncidentReporter';
@@ -6,8 +6,14 @@ import CrowdHeatmap from '../components/CrowdHeatmap';
 import ChatAssistant from '../components/ChatAssistant';
 
 export default function StaffPortal() {
-  const { stadiums, selectedStadium, setSelectedStadium, userRole, t } = useApp();
+  const { stadiums, selectedStadium, setSelectedStadium, isStadiumsLoading, stadiumsError, userRole, t } = useApp();
   const [activeTab, setActiveTab] = useState(userRole === 'volunteer' ? 'briefing' : 'incident');
+
+  useEffect(() => {
+    if (userRole === 'volunteer') {
+      setActiveTab('briefing');
+    }
+  }, [userRole]);
 
   return (
     <main id="main-content" role="main" className="flex-1 p-4 md:p-6 max-w-7xl mx-auto w-full">
@@ -19,11 +25,13 @@ export default function StaffPortal() {
         <select 
           value={selectedStadium} 
           onChange={(e) => setSelectedStadium(e.target.value)}
+          disabled={isStadiumsLoading || stadiums.length === 0}
           className="bg-navy-card border border-gold rounded-lg p-2 text-white font-medium"
         >
           {stadiums.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </div>
+      {stadiumsError ? <p className="mb-4 text-sm text-red-400">{stadiumsError}</p> : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 flex flex-col gap-6">

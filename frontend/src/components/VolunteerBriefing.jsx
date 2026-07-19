@@ -10,22 +10,28 @@ function VolunteerBriefingComponent() {
   const [shiftTime, setShiftTime] = useState('');
   const [briefing, setBriefing] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleGenerate = async (e) => {
     e.preventDefault();
     if(!shiftTime || !selectedStadium) return;
     setLoading(true);
     setBriefing('');
+    setError('');
     try {
       const res = await fetch(apiUrl('/volunteer/briefing'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role, stadium_id: selectedStadium, shift_time: shiftTime, language })
       });
+      if (!res.ok) {
+        throw new Error(`Volunteer briefing API failed (HTTP ${res.status})`);
+      }
       const data = await res.json();
       setBriefing(data.briefing);
     } catch (err) {
-      setBriefing("## Error\nUnable to generate briefing. Please try again.");
+      console.error(err);
+      setError('Unable to generate briefing. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -54,6 +60,7 @@ function VolunteerBriefingComponent() {
 
       <div aria-live="polite">
         {loading && <p className="text-gray-400">Generating your briefing...</p>}
+        {error ? <p className="text-sm text-red-400">{error}</p> : null}
         {briefing && (
           <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 relative">
             <button 

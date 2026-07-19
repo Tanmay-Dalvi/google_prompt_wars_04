@@ -3,6 +3,7 @@ FIFA World Cup 2026 stadium data.
 All 16 host stadiums across USA, Canada, and Mexico.
 """
 from __future__ import annotations
+import hashlib
 import random
 
 STADIUMS: dict[str, dict] = {
@@ -41,7 +42,8 @@ def get_crowd_data(stadium_id: str) -> dict:
     Returns zone densities, hotspots, and recommended gates.
     """
     stadium = get_stadium(stadium_id)
-    rng = random.Random(hash(stadium_id) % 10000)
+    seed = int(hashlib.sha256(stadium_id.encode("utf-8")).hexdigest()[:8], 16)
+    rng = random.Random(seed)
 
     zones_data = {}
     for zone in stadium["zones"]:

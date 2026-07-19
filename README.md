@@ -174,10 +174,19 @@ StadiumIQ includes **20 Playwright end-to-end tests** covering:
 ## 🔒 Security
 
 - **Input Validation**: All API inputs validated through Pydantic v2 schemas with strict type enforcement
-- **CORS Protection**: Configurable cross-origin resource sharing
+- **CORS Protection**: Explicit allowlist + Vercel-domain regex (no wildcard `*`)
 - **Environment Isolation**: All secrets (API keys) stored in `.env` files, never committed to version control
 - **Error Handling**: Global exception handlers prevent stack trace leakage to clients
 - **XSS Prevention**: React's built-in JSX escaping prevents cross-site scripting
+
+---
+
+## 🧠 Assumptions
+
+- Live AI responses are generated when `GEMINI_API_KEY` is configured; otherwise safe role-based fallback responses are returned.
+- Crowd data is deterministic demo telemetry derived from stadium IDs (stable across backend restarts).
+- Client and API are deployed on separate origins, with API CORS configured through `FRONTEND_URL` / `ALLOWED_ORIGINS`.
+- Playwright E2E tests require a one-time browser install (`npx playwright install`).
 
 ---
 

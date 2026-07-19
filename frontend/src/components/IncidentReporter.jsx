@@ -11,12 +11,22 @@ function IncidentReporterComponent() {
   const [desc, setDesc] = useState('');
   const [responseHtml, setResponseHtml] = useState('');
   const [incidents, setIncidents] = useState([]);
+  const [error, setError] = useState('');
 
   const fetchActive = () => {
+    setError('');
     fetch(apiUrl('/incident/active'))
-      .then(res => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch incidents (HTTP ${res.status})`);
+        }
+        return res.json();
+      })
       .then(setIncidents)
-      .catch(console.error);
+      .catch((err) => {
+        console.error(err);
+        setError('Unable to load active incidents right now.');
+      });
   };
 
   useEffect(() => {
@@ -29,27 +39,41 @@ function IncidentReporterComponent() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if(!location || !desc || !selectedStadium) return;
+    if(!location || !desc || !selectedStadium) {
+      setError('Please fill all required incident fields.');
+      return;
+    }
+    setError('');
     try {
       const res = await fetch(apiUrl('/incident/report'), {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ incident_type: type, location, severity, description: desc, stadium_id: selectedStadium })
       });
+      if (!res.ok) {
+        throw new Error(`Failed to report incident (HTTP ${res.status})`);
+      }
       const data = await res.json();
       setResponseHtml(data.ai_response);
       setLocation('');
       setDesc('');
     } catch(err) {
       console.error(err);
+      setError('Unable to submit incident. Please retry in a moment.');
     }
   };
 
   const resolve = async (id) => {
     try {
-      await fetch(apiUrl(`/incident/resolve/${id}`), { method: 'POST' });
+      const res = await fetch(apiUrl(`/incident/resolve/${id}`), { method: 'POST' });
+      if (!res.ok) {
+        throw new Error(`Unable to resolve incident ${id} (HTTP ${res.status})`);
+      }
       fetchActive();
-    } catch(err) { console.error(err); }
+    } catch(err) {
+      console.error(err);
+      setError('Unable to resolve incident right now.');
+    }
   };
 
   return (
@@ -102,11 +126,13 @@ function IncidentReporterComponent() {
                 <div className="whitespace-pre-wrap text-sm text-gray-300">{responseHtml}</div>
               </div>
             )}
+            {error ? <p className="mt-4 text-sm text-red-400">{error}</p> : null}
           </div>
         )}
 
         {tab === 'active' && (
           <div className="space-y-3">
+            {error ? <p className="text-sm text-red-400">{error}</p> : null}
             {incidents.length === 0 ? <p className="text-gray-400 italic">No active incidents.</p> : null}
             {incidents.map(inc => (
               <div key={inc.id} className="bg-gray-900 border border-gray-700 rounded p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">

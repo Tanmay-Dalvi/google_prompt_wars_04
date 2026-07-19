@@ -25,16 +25,22 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(title="StadiumIQ API", description="AI-powered FIFA World Cup 2026 stadium assistant", version="1.0.0", lifespan=lifespan)
 
 frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:5173")
-allowed_origins = [
+extra_origins = [
+    origin.strip()
+    for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+allowed_origins = sorted({
     "http://localhost:5173",
     "http://localhost:3000",
     "http://127.0.0.1:5173",
     frontend_url,
-]
-# Also allow any Vercel preview/production URLs
+    *extra_origins,
+})
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -7,12 +7,19 @@ function CrowdHeatmapComponent() {
   const { selectedStadium, t } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!selectedStadium) return;
     setLoading(true);
+    setError('');
     fetch(apiUrl(`/crowd/${selectedStadium}`))
-      .then(res => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load crowd data (HTTP ${res.status})`);
+        }
+        return res.json();
+      })
       .then(d => {
         setData(d);
         setLoading(false);
@@ -20,22 +27,13 @@ function CrowdHeatmapComponent() {
       .catch(err => {
         console.error(err);
         setLoading(false);
-        // Fallback demo data
-        setData({
-          zones: {
-            A: { density: 0.4, status: 'low' },
-            B: { density: 0.86, status: 'critical' },
-            C: { density: 0.6, status: 'medium' }
-          },
-          overall_density: 0.62,
-          hotspots: ['B'],
-          recommended_gates: ['Gate 1']
-        });
+        setData(null);
+        setError('Error loading crowd data.');
       });
   }, [selectedStadium]);
 
   if (loading) return <div className="h-64 flex items-center justify-center text-gold">{t('loading')}</div>;
-  if (!data) return <div className="h-64 flex items-center justify-center text-red-400">Error loading data.</div>;
+  if (!data) return <div className="h-64 flex items-center justify-center text-red-400">{error || 'Error loading data.'}</div>;
 
   const chartData = Object.entries(data.zones).map(([zone, info]) => ({
     name: `Zone ${zone}`,

@@ -63,9 +63,9 @@ export default function Home() {
           className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center max-w-4xl mx-auto bg-navy-card/50 p-6 rounded-xl border border-gray-800"
         >
           <div><div className="text-3xl font-display font-bold text-gold">16</div><div className="text-sm text-gray-400">Stadiums</div></div>
-          <div><div className="text-3xl font-display font-bold text-gold">48</div><div className="text-sm text-gray-400">Matches</div></div>
-          <div><div className="text-3xl font-display font-bold text-gold">32</div><div className="text-sm text-gray-400">Teams</div></div>
-          <div><div className="text-3xl font-display font-bold text-gold">5</div><div className="text-sm text-gray-400">Languages</div></div>
+          <div><div className="text-3xl font-display font-bold text-gold">104</div><div className="text-sm text-gray-400">Matches</div></div>
+          <div><div className="text-3xl font-display font-bold text-gold">48</div><div className="text-sm text-gray-400">Teams</div></div>
+          <div><div className="text-3xl font-display font-bold text-gold">3</div><div className="text-sm text-gray-400">Host Countries</div></div>
         </motion.div>
       </div>
     </main>

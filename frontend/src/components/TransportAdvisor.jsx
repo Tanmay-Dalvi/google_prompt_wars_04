@@ -3,17 +3,19 @@ import { useApp } from '../context/AppContext';
 import { apiUrl } from '../utils/api';
 
 export default function TransportAdvisor() {
-  const { selectedStadium, stadiums, t } = useApp();
+  const { selectedStadium, t } = useApp();
   const [location, setLocation] = useState('');
   const [time, setTime] = useState('');
   const [ada, setAda] = useState(false);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!location || !time || !selectedStadium) return;
     setLoading(true);
+    setError('');
     try {
       const res = await fetch(apiUrl('/transport/advice'), {
         method: 'POST',
@@ -25,18 +27,15 @@ export default function TransportAdvisor() {
           accessibility_needed: ada
         })
       });
+      if (!res.ok) {
+        throw new Error(`Transport API failed (HTTP ${res.status})`);
+      }
       const data = await res.json();
       setResult(data);
     } catch (err) {
       console.error(err);
-      // Fallback
-      setResult({
-        mode: "Public Transit",
-        estimated_time: "45 mins",
-        steps: ["Walk to nearest station", "Take train to stadium", "Follow signs to gate"],
-        parking_info: "Stadium lots available $50",
-        accessibility_note: ada ? "ADA paths available" : ""
-      });
+      setResult(null);
+      setError('Unable to fetch transport advice right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -94,6 +93,7 @@ export default function TransportAdvisor() {
           {loading ? t('generating') : 'Get Directions'}
         </button>
       </form>
+      {error ? <p className="mt-4 text-sm text-red-400">{error}</p> : null}
 
       {result && (
         <div className="mt-6 p-4 bg-gray-900 rounded-lg border border-gray-700">

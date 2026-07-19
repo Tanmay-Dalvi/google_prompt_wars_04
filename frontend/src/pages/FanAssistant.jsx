@@ -7,7 +7,7 @@ import TransportAdvisor from '../components/TransportAdvisor';
 import AccessibilityPanel from '../components/AccessibilityPanel';
 
 export default function FanAssistant() {
-  const { stadiums, selectedStadium, setSelectedStadium, t } = useApp();
+  const { stadiums, selectedStadium, setSelectedStadium, isStadiumsLoading, stadiumsError, t } = useApp();
   const [activeTab, setActiveTab] = useState('map'); // map, crowd, transport
   const [showAda, setShowAda] = useState(false);
 
@@ -28,6 +28,7 @@ export default function FanAssistant() {
           <select 
             value={selectedStadium} 
             onChange={(e) => setSelectedStadium(e.target.value)}
+            disabled={isStadiumsLoading || stadiums.length === 0}
             className="bg-navy-card border border-gold rounded-lg p-2 text-white font-medium focus:outline-none"
             aria-label="Select Stadium"
           >
@@ -36,6 +37,7 @@ export default function FanAssistant() {
           </select>
         </div>
       </div>
+      {stadiumsError ? <p className="mb-4 text-sm text-red-400">{stadiumsError}</p> : null}
 
       {showAda && <AccessibilityPanel />}
 
